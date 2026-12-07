@@ -24,7 +24,7 @@ When the user runs the **Share current note** command on an active Markdown file
 
 3. **Capture the DOM.** All sections' `outerHTML` is concatenated and parsed into a detached `Document`. Inline `style` and `class` lists for `html`, `body`, `.markdown-preview-view`, `.markdown-preview-pusher` are captured separately so the published page can reproduce them.
 
-4. **Capture all stylesheets.** Every rule from every entry in `document.styleSheets` is merged into one big string. `@media print` rules are dropped (they break print preview on the web; see issue #75).
+4. **Capture all stylesheets.** Every rule from every entry in `document.styleSheets`, then in `document.adoptedStyleSheets` (constructed sheets, which some plugins use instead of `<style>` elements), is merged into one big string. `@media print` rules are dropped (they break print preview on the web; see issue #75).
 
 5. **Rewrite the DOM:**
    - Frontmatter block is removed (or hydrated with values from `metadataCache` if the user keeps it).

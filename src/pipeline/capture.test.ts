@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { collectCssRules } from './capture'
+import { collectCssRules, pageStyleSheets } from './capture'
 
 interface FakeSheetOptions {
   id?: string
@@ -54,5 +54,22 @@ describe('collectCssRules', () => {
     expect(cssText(rules)).toEqual(['a{}', 'b{}'])
     expect(warn).toHaveBeenCalledTimes(1)
     expect(warn.mock.calls[0]).toContain('https://fonts.example/x.css')
+  })
+})
+
+describe('pageStyleSheets', () => {
+  it('lists the adopted sheets after the document sheets', () => {
+    const doc = {
+      styleSheets: [fakeSheet({ rules: ['a{}'] }), fakeSheet({ rules: ['b{}'] })],
+      adoptedStyleSheets: [fakeSheet({ rules: ['c{}'] })]
+    } as unknown as Document
+    expect(cssText(collectCssRules(pageStyleSheets(doc)))).toEqual(['a{}', 'b{}', 'c{}'])
+  })
+
+  it('works where adoptedStyleSheets is not supported', () => {
+    const doc = {
+      styleSheets: [fakeSheet({ rules: ['a{}'] })]
+    } as unknown as Document
+    expect(cssText(collectCssRules(pageStyleSheets(doc)))).toEqual(['a{}'])
   })
 })

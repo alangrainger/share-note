@@ -82,7 +82,7 @@ export async function captureRenderedNote (
   const html = await sampleRenderedHtml(view)
   const contentDom = new DOMParser().parseFromString(html, 'text/html')
 
-  const cssRules = collectCssRules(Array.from(activeDocument.styleSheets))
+  const cssRules = collectCssRules(pageStyleSheets(activeDocument))
 
   // Merge CSS rules into a single string for upload. @media print
   // rules are dropped because they prevent the print preview from showing on
@@ -92,6 +92,20 @@ export async function captureRenderedNote (
     .map(rule => rule.cssText).join('').replace(/\n/g, '')
 
   return { contentDom, cssRules, css, elements }
+}
+
+/**
+ * Every stylesheet that styles the page, in cascade order: the <style> and
+ * <link> sheets in document.styleSheets, then the constructed sheets in
+ * document.adoptedStyleSheets, which come after them in the cascade.
+ * Plugins that add their CSS as a constructed sheet rather than a <style>
+ * element are missing from document.styleSheets, so without the adopted
+ * sheets a shared note would lose their styling.
+ */
+export function pageStyleSheets (doc: Document): CSSStyleSheet[] {
+  // adoptedStyleSheets is undefined where constructed sheets aren't supported
+  // (iOS and iPadOS before 16.4).
+  return [...Array.from(doc.styleSheets), ...(doc.adoptedStyleSheets ?? [])]
 }
 
 /**
