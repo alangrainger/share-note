@@ -3,6 +3,7 @@ import NotePayload, { ElementStyle } from '../NotePayload'
 import { ThemeMode, TitleSource } from '../settings'
 import StatusMessage from '../StatusMessage'
 import { buildSourceIsland } from '../domain/source-island'
+import { injectStickyOutline } from '../domain/sticky-outline'
 
 export interface BuildPayloadInput {
   contentDom: Document
@@ -74,6 +75,7 @@ export async function buildPayload (
   }
 
   const title = selectTitle(input) || input.fallbackTitle
+  injectStickyOutline(input.contentDom)
 
   if (input.isEncrypted) {
     status.setStatus('Encrypting note...')
