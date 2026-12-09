@@ -36,13 +36,40 @@ describe('injectStickyOutline', () => {
 
     const links = Array.from(outline?.querySelectorAll('a') ?? []).map((a) => ({
       href: a.getAttribute('href'),
+      target: a.getAttribute('data-target'),
+      role: a.getAttribute('role'),
+      onclick: a.getAttribute('onclick'),
       text: a.textContent
     }))
     expect(links).toEqual([
-      { href: '#intro', text: 'Intro' },
-      { href: '#sn-h-1', text: 'Details' },
-      { href: '#sn-h-2', text: 'Deep' },
-      { href: '#sn-h-3', text: 'Summary' }
+      {
+        href: null,
+        target: 'intro',
+        role: 'button',
+        onclick: "document.getElementById(this.dataset.target)?.scrollIntoView({behavior:'smooth',block:'start'})",
+        text: 'Intro'
+      },
+      {
+        href: null,
+        target: 'sn-h-1',
+        role: 'button',
+        onclick: "document.getElementById(this.dataset.target)?.scrollIntoView({behavior:'smooth',block:'start'})",
+        text: 'Details'
+      },
+      {
+        href: null,
+        target: 'sn-h-2',
+        role: 'button',
+        onclick: "document.getElementById(this.dataset.target)?.scrollIntoView({behavior:'smooth',block:'start'})",
+        text: 'Deep'
+      },
+      {
+        href: null,
+        target: 'sn-h-3',
+        role: 'button',
+        onclick: "document.getElementById(this.dataset.target)?.scrollIntoView({behavior:'smooth',block:'start'})",
+        text: 'Summary'
+      }
     ])
 
     // Intro and Details have children so they render as <details class="sn-outline-branch">

@@ -48,6 +48,7 @@ h1[id], h2[id], h3[id], h4[id], h5[id], h6[id] { scroll-margin-top: 16px; }
   padding-left: 14px;
 }
 .sn-outline a {
+  cursor: pointer;
   color: var(--text-muted, inherit);
   text-decoration: none;
   display: inline-block;
@@ -76,8 +77,9 @@ h1[id], h2[id], h3[id], h4[id], h5[id], h6[id] { scroll-margin-top: 16px; }
  * Build a nested, foldable, sticky outline from the document's headings and
  * prepend it (alongside its scoped stylesheet) to `contentDom.body`.
  *
- * Uses native `<details>`/`<summary>` and anchor links so the outline is
- * clickable and foldable without injecting any client-side JavaScript.
+ * Uses native `<details>`/`<summary>` for folding and `onclick` scroll handlers
+ * (avoiding `href="#..."` so clicking an outline item does not overwrite the
+ * `#decryptionKey` fragment in encrypted note URLs).
  * Does nothing when the document has fewer than two headings.
  */
 export function injectStickyOutline (contentDom: Document): void {
@@ -135,7 +137,7 @@ function escapeHtml (str: string): string {
 
 function renderNodes (nodes: OutlineNode[]): string {
   return nodes.map((node) => {
-    const link = `<a href="#${escapeHtml(node.id)}">${escapeHtml(node.text)}</a>`
+    const link = `<a role="button" tabindex="0" data-target="${escapeHtml(node.id)}" onclick="document.getElementById(this.dataset.target)?.scrollIntoView({behavior:'smooth',block:'start'})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">${escapeHtml(node.text)}</a>`
     if (node.children.length > 0) {
       return `<details open class="sn-outline-branch"><summary>${link}</summary><div class="sn-outline-children">${renderNodes(node.children)}</div></details>`
     }
